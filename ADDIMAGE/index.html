@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultrasonography — Interactive Learning</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink:        #EEF4FF;
+            --navy:       #F5F8FF;
+            --blue-deep:  #DBEAFE;
+            --blue-mid:   #3B82F6;
+            --blue:       #2563EB;
+            --blue-soft:  #1D4ED8;
+            --blue-pale:  #1E40AF;
+            --frost:      #BFDBFE;
+            --white:      #0F172A;
+            --dim:        rgba(30,64,175,0.65);
+            --rule:       rgba(37,99,235,0.22);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--ink);
+            color: #1E3A8A;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 17px;
+        }
+
+        /* ═══════════════════════════════════
+           TOP HEADER
+        ═══════════════════════════════════ */
+        .top-header {
+            background: var(--navy);
+            border-bottom: 1px solid var(--rule);
+            padding: 18px 40px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 24px rgba(37,99,235,0.1);
+        }
+
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand-block { display: flex; align-items: center; gap: 18px; }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1;
+            color: #1E3A8A;
+        }
+        .brand em { font-style: italic; color: #2563EB; }
+
+        .tagline {
+            font-size: 0.82rem;
+            font-weight: 300;
+            font-style: italic;
+            color: rgba(37,99,235,0.6);
+            margin-top: 4px;
+        }
+
+        .school-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #2563EB;
+            letter-spacing: 0.2px;
+            opacity: 0.85;
+        }
+
+        .class-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #1D4ED8;
+            background: rgba(37,99,235,0.1);
+            border: 1px solid rgba(37,99,235,0.3);
+            padding: 6px 14px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+
+        /* ═══════════════════════════════════
+           NAV TABS
+        ═══════════════════════════════════ */
+        .nav-tabs {
+            display: flex;
+            gap: 2px;
+            list-style: none;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .nav-tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 12px 18px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: rgba(37,99,235,0.5);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.22s ease;
+            position: relative;
+            top: 1px;
+            border-radius: 8px 8px 0 0;
+        }
+        .nav-tab-btn .tab-icon { font-size: 0.95rem; }
+        .nav-tab-btn:hover {
+            color: #1D4ED8;
+            background: rgba(37,99,235,0.08);
+        }
+        .nav-tab-btn.active {
+            color: #1E3A8A;
+            border-bottom: 2px solid var(--blue);
+            background: rgba(37,99,235,0.1);
+        }
+
+        /* ═══════════════════════════════════
+           HERO
+        ═══════════════════════════════════ */
+        .hero-strip {
+            background: linear-gradient(135deg, #BFDBFE 0%, #DBEAFE 60%, #EEF4FF 100%);
+            padding: 52px 70px 44px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--rule);
+        }
+        .hero-strip::before {
+            content: '';
+            position: absolute;
+            top: -80px; right: -80px;
+            width: 340px; height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37,99,235,0.12) 0%, transparent 70%);
+        }
+        .hero-strip::after {
+            content: 'ULTRASOUND';
+            position: absolute;
+            right: 60px; bottom: -20px;
+            font-family: 'Syne', sans-serif;
+            font-size: 7rem;
+            font-weight: 800;
+            color: rgba(37,99,235,0.08);
+            letter-spacing: -3px;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .hero-kicker {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #1D4ED8;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .hero-kicker::after {
+            content: '';
+            flex: 1; max-width: 60px;
+            height: 1px;
+            background: #1D4ED8;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.08;
+            color: #1E3A8A;
+            margin-bottom: 12px;
+        }
+        .hero-title em { font-style: italic; color: #1D4ED8; }
+        .hero-sub {
+            font-size: 1rem;
+            font-weight: 300;
+            font-style: italic;
+            color: rgba(30,64,175,0.7);
+        }
+
+        /* ═══════════════════════════════════
+           MAIN CONTENT
+        ═══════════════════════════════════ */
+        .main { flex: 1; }
+
+        .section-wrap { padding: 52px 70px 70px; }
+
+        .section { display: none; }
+        .section.active {
+            display: block;
+            animation: fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(16px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+
+        /* ═══════════════════════════════════
+           SECTION COMMON
+        ═══════════════════════════════════ */
+        .sec-eyebrow {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: #2563EB;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .sec-eyebrow::before { content: ''; width: 28px; height: 1px; background: #2563EB; }
+        .sec-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.9rem, 3vw, 2.7rem);
+            font-weight: 700;
+            color: #1E3A8A;
+            line-height: 1.12;
+            margin-bottom: 32px;
+        }
+        .lead {
+            font-size: 1.1rem;
+            line-height: 1.95;
+            color: #1D4ED8;
+            font-weight: 300;
+            margin-bottom: 18px;
+            max-width: 720px;
+        }
+        .lead strong { color: #1E3A8A; font-weight: 500; }
+
+        /* ═══════════════════════════════════
+           TIMELINE
+        ═══════════════════════════════════ */
+        .tl { position: relative; }
+        .tl::before {
+            content: '';
+            position: absolute;
+            left: 86px; top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--blue), rgba(37,99,235,0.05));
+        }
+        .tl-row {
+            display: grid;
+            grid-template-columns: 86px 1fr;
+            gap: 0 36px;
+            margin-bottom: 42px;
+            position: relative;
+        }
+        .tl-row:last-child { margin-bottom: 0; }
+        .tl-left { text-align: right; padding-top: 2px; }
+        .tl-era {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #1D4ED8;
+            background: rgba(37,99,235,0.1);
+            border: 1px solid rgba(37,99,235,0.3);
+            padding: 5px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            line-height: 1.2;
+        }
+        .tl-dot {
+            position: absolute;
+            left: 80px; top: 7px;
+            width: 13px; height: 13px;
+            background: var(--blue);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.15), 0 0 12px rgba(37,99,235,0.4);
+        }
+        .tl-body p { font-size: 1.05rem; line-height: 1.85; color: #1D4ED8; font-weight: 300; }
+        .tl-body p strong { color: #1E3A8A; font-weight: 500; }
+
+        /* ═══════════════════════════════════
+           PRINCIPLES
+        ═══════════════════════════════════ */
+        .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .step-card {
+            border: 1px solid var(--rule);
+            border-radius: 16px;
+            padding: 28px 26px;
+            background: rgba(219,234,254,0.55);
+            position: relative;
+            transition: all 0.25s ease;
+            overflow: hidden;
+        }
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top:0; left:0; right:0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue), transparent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        .step-card:hover { border-color: rgba(37,99,235,0.45); background: rgba(191,219,254,0.7); }
+        .step-card:hover::before { transform: scaleX(1); }
+        .step-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: rgba(37,99,235,0.18);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        .step-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #1E3A8A;
+            letter-spacing: 0.3px;
+            margin-bottom: 10px;
+        }
+        .step-body { font-size: 0.98rem; line-height: 1.8; color: #1D4ED8; font-weight: 300; }
+
+        /* ═══════════════════════════════════
+           RISKS & BENEFITS
+        ═══════════════════════════════════ */
+        .rb-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .rb-label.ben { color: #1D4ED8; }
+        .rb-label.risk { color: #3B82F6; }
+        .rb-label::after { content: ''; flex:1; height:1px; background: currentColor; opacity: 0.2; }
+        .rb-list { margin-bottom: 40px; }
+        .rb-row {
+            display: flex;
+            gap: 18px;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(37,99,235,0.1);
+            align-items: flex-start;
+        }
+        .rb-row:last-child { border-bottom: none; }
+        .rb-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--blue);
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+        .rb-row.risk-row .rb-dot { background: var(--blue-pale); opacity: 0.6; }
+        .rb-text strong {
+            display: block;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: #1E3A8A;
+            margin-bottom: 5px;
+        }
+        .rb-text p { font-size: 0.98rem; line-height: 1.78; color: #1D4ED8; font-weight: 300; }
+
+        /* ═══════════════════════════════════
+           GALLERY
+        ═══════════════════════════════════ */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 8px;
+        }
+        .gallery-item {
+            border: 1px solid var(--rule);
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(219,234,254,0.5);
+            transition: all 0.25s ease;
+        }
+        .gallery-item:hover {
+            border-color: rgba(37,99,235,0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(37,99,235,0.15);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+        .gallery-caption {
+            padding: 16px 18px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #1D4ED8;
+            letter-spacing: 0.3px;
+        }
+        .gallery-single {
+            margin-top: 8px;
+            border: 1px solid var(--rule);
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(219,234,254,0.5);
+            transition: all 0.25s ease;
+        }
+        .gallery-single:hover {
+            border-color: rgba(37,99,235,0.5);
+            box-shadow: 0 12px 32px rgba(37,99,235,0.15);
+        }
+        .gallery-single img {
+            width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* ═══════════════════════════════════
+           AUTHORS
+        ═══════════════════════════════════ */
+        .author-intro {
+            font-size: 1.05rem;
+            line-height: 1.85;
+            color: #1D4ED8;
+            font-weight: 300;
+            margin-bottom: 36px;
+            max-width: 580px;
+        }
+        .author-table { width: 100%; border-collapse: collapse; }
+        .author-table th {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #2563EB;
+            text-align: left;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--rule);
+        }
+        .author-table td {
+            padding: 18px 16px;
+            border-bottom: 1px solid rgba(37,99,235,0.08);
+            vertical-align: middle;
+        }
+        .author-table tr:last-child td { border-bottom: none; }
+        .author-table tr { transition: background 0.2s ease; }
+        .author-table tr:hover td { background: rgba(37,99,235,0.08); }
+        .a-avatar {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #BFDBFE, #93C5FD);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .a-name-cell { display: flex; align-items: center; gap: 14px; }
+        .a-name { font-family: 'Syne', sans-serif; font-size: 0.96rem; font-weight: 600; color: #1E3A8A; }
+        .a-role { font-size: 0.92rem; color: #2563EB; font-weight: 300; }
+        .a-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: rgba(37,99,235,0.12);
+            border: 1px solid rgba(37,99,235,0.3);
+            color: #1D4ED8;
+        }
+
+        /* ═══════════════════════════════════
+           REFERENCES
+        ═══════════════════════════════════ */
+        .ref-intro {
+            font-size: 1.05rem;
+            line-height: 1.85;
+            color: #1D4ED8;
+            font-weight: 300;
+            margin-bottom: 36px;
+            max-width: 680px;
+        }
+        .ref-list { list-style: none; counter-reset: ref-counter; }
+        .ref-list li {
+            counter-increment: ref-counter;
+            display: grid;
+            grid-template-columns: 36px 1fr;
+            gap: 0 18px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(37,99,235,0.1);
+            align-items: start;
+        }
+        .ref-list li:last-child { border-bottom: none; }
+        .ref-list li::before {
+            content: counter(ref-counter);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: rgba(37,99,235,0.35);
+            padding-top: 1px;
+        }
+        .ref-text {
+            font-size: 1rem;
+            line-height: 1.82;
+            color: #1D4ED8;
+            font-weight: 300;
+        }
+        .ref-text strong { color: #1E3A8A; font-weight: 500; }
+        .ref-text em { font-style: italic; color: #2563EB; }
+        .ref-text a {
+            color: #1D4ED8;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(37,99,235,0.4);
+            transition: all 0.2s ease;
+        }
+        .ref-text a:hover { color: #1E3A8A; border-bottom-color: #1E3A8A; }
+
+        /* ═══════════════════════════════════
+           PDF VIEWER
+        ═══════════════════════════════════ */
+        .pdf-viewer-wrap {
+            border: 1px solid var(--rule);
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(219,234,254,0.5);
+            transition: all 0.25s ease;
+        }
+        .pdf-viewer-wrap:hover {
+            border-color: rgba(37,99,235,0.45);
+            box-shadow: 0 12px 32px rgba(37,99,235,0.15);
+        }
+        .pdf-viewer-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--rule);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1D4ED8;
+            letter-spacing: 0.5px;
+            background: rgba(191,219,254,0.5);
+        }
+        .pdf-iframe {
+            width: 100%;
+            height: 680px;
+            border: none;
+            display: block;
+            background: #EEF4FF;
+        }
+        .pdf-dl-link {
+            color: #1D4ED8;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .pdf-dl-link:hover { color: #1E3A8A; }
+
+        /* ═══════════════════════════════════
+           FOOTER
+        ═══════════════════════════════════ */
+        .site-footer {
+            padding: 16px 40px;
+            border-top: 1px solid var(--rule);
+            background: #DBEAFE;
+            font-size: 0.78rem;
+            color: rgba(30,64,175,0.55);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ═══════════════════════════════════
+           RESPONSIVE
+        ═══════════════════════════════════ */
+        @media (max-width: 760px) {
+            .hero-strip { padding: 32px 22px 28px; }
+            .hero-strip::after { display: none; }
+            .section-wrap { padding: 32px 20px 50px; }
+            .steps { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .tl::before { left: 70px; }
+            .tl-row { grid-template-columns: 70px 1fr; }
+            .tl-dot { left: 64px; }
+            .top-header { padding: 14px 16px 0; }
+            .nav-tab-btn { padding: 10px 11px; font-size: 0.78rem; gap: 5px; }
+            .brand { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ══════════════════ TOP HEADER ══════════════════ -->
+    <header class="top-header">
+        <div class="header-top-row">
+            <div class="brand-block">
+                <div>
+                    <div class="brand">Ultra<em>sonography</em></div>
+                    <div class="tagline">"Where Sound Becomes Sight."</div>
+                    <div class="school-name">General Santos Doctors' Medical School Foundation, Inc.</div>
+                </div>
+            </div>
+            <div class="class-chip">🎓 BSRT · 2A &nbsp;|&nbsp; For school purposes only</div>
+        </div>
+
+        <ul class="nav-tabs">
+            <li><button class="nav-tab-btn active" onclick="show('description', this)"><span class="tab-icon">📖</span> Description</button></li>
+            <li><button class="nav-tab-btn" onclick="show('history', this)"><span class="tab-icon">📚</span> History</button></li>
+            <li><button class="nav-tab-btn" onclick="show('principle', this)"><span class="tab-icon">⚡</span> Principles</button></li>
+            <li><button class="nav-tab-btn" onclick="show('risks', this)"><span class="tab-icon">⚖️</span> Risks &amp; Benefits</button></li>
+            <li><button class="nav-tab-btn" onclick="show('images', this)"><span class="tab-icon">🖼️</span> Images</button></li>
+            <li><button class="nav-tab-btn" onclick="show('infographics', this)"><span class="tab-icon">📊</span> Infographics</button></li>
+            <li><button class="nav-tab-btn" onclick="show('authors', this)"><span class="tab-icon">👥</span> Authors</button></li>
+            <li><button class="nav-tab-btn" onclick="show('references', this)"><span class="tab-icon">🔖</span> References</button></li>
+        </ul>
+    </header>
+
+    <!-- ══════════════════ MAIN ══════════════════ -->
+    <main class="main" id="mainArea">
+
+        <div class="hero-strip">
+            <div class="hero-kicker">Medical Sciences · Diagnostic Imaging</div>
+            <h1 class="hero-title">The Science of <em>Sound-Based</em> Imaging</h1>
+            <p class="hero-sub">An interactive learning module on ultrasonography</p>
+        </div>
+
+        <div class="section-wrap">
+
+            <!-- DESCRIPTION -->
+            <div id="description" class="section active">
+                <div class="sec-eyebrow">Overview</div>
+                <h2 class="sec-title">Brief Description</h2>
+                <p class="lead">Ultrasonography is a diagnostic tool that produces live images or videos of the body's internal structures by emitting <strong>high-frequency sound waves</strong> (inaudible to humans) via a transducer (probe). These waves travel into the body and bounce back as echoes when they encounter tissue, fluid, or bone.</p>
+                <p class="lead">A computer interprets these echoes to form a <strong>"sonogram"</strong> or image. It is widely used for observing <strong>fetal growth</strong>, imaging abdominal organs, blood vessels, and guiding interventional procedures like biopsies. The non-invasive nature and real-time capability make it an invaluable tool in modern medicine.</p>
+            </div>
+
+            <!-- HISTORY -->
+            <div id="history" class="section">
+                <div class="sec-eyebrow">Timeline</div>
+                <h2 class="sec-title">Brief History</h2>
+                <div class="tl">
+                    <div class="tl-row">
+                        <div class="tl-left"><span class="tl-era">1880</span></div>
+                        <div class="tl-dot"></div>
+                        <div class="tl-body"><p>Pierre and Jacques Curie discovered the <strong>piezoelectric effect</strong>, allowing the creation of ultrasound transducers—laying the groundwork for all future ultrasound technology.</p></div>
+                    </div>
+                    <div class="tl-row">
+                        <div class="tl-left"><span class="tl-era">WWI</span></div>
+                        <div class="tl-dot"></div>
+                        <div class="tl-body"><p><strong>Sonar technology</strong> (Sound Navigation and Ranging) was developed for detecting submarines, paving the way for echo-reflection imaging principles used in medical ultrasound.</p></div>
+                    </div>
+                    <div class="tl-row">
+                        <div class="tl-left"><span class="tl-era">1940s</span></div>
+                        <div class="tl-dot"></div>
+                        <div class="tl-body"><p><strong>Karl Dussik</strong>, a psychiatrist, is credited with the first diagnostic ultrasound—attempting to image brain structures and opening new possibilities for medical imaging.</p></div>
+                    </div>
+                    <div class="tl-row">
+                        <div class="tl-left"><span class="tl-era">1950s</span></div>
+                        <div class="tl-dot"></div>
+                        <div class="tl-body"><p><strong>Ian Donald</strong> of Glasgow revolutionized the field by applying ultrasound to obstetrics and gynecology, enabling fetal measurements and tumor identification—transforming prenatal care forever.</p></div>
+                    </div>
+                    <div class="tl-row">
+                        <div class="tl-left"><span class="tl-era">1970–80s</span></div>
+                        <div class="tl-dot"></div>
+                        <div class="tl-body"><p>Development of <strong>gray-scale imaging</strong> and <strong>real-time scanning</strong> made ultrasound a practical and widely adopted diagnostic modality in clinical practice worldwide.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRINCIPLES -->
+            <div id="principle" class="section">
+                <div class="sec-eyebrow">Physics</div>
+                <h2 class="sec-title">Principle of Ultrasonography</h2>
+                <p class="lead" style="margin-bottom:36px;">The core principle is <strong>pulse-echo imaging</strong>—transforming sound waves into diagnostic images across four key stages.</p>
+                <div class="steps">
+                    <div class="step-card">
+                        <div class="step-num">01</div>
+                        <div class="step-title">Piezoelectric Effect</div>
+                        <p class="step-body">A transducer contains crystals that vibrate when electric current is applied, producing high-frequency sound waves (2–18 MHz) for detailed imaging at varying depths.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">02</div>
+                        <div class="step-title">Reflection</div>
+                        <p class="step-body">Waves travel through the body. At boundaries between tissue types, some waves reflect back as echoes while others pass through—creating contrast in the image.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">03</div>
+                        <div class="step-title">Echo Detection</div>
+                        <p class="step-body">The transducer also acts as a receiver, picking up returning echoes and converting them back into electrical signals—one device to both transmit and receive.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">04</div>
+                        <div class="step-title">Image Formation</div>
+                        <p class="step-body">Distance is calculated from echo return time. Harder surfaces (bone) appear white; fluid-filled areas appear black (anechoic), forming the diagnostic image.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISKS & BENEFITS -->
+            <div id="risks" class="section">
+                <div class="sec-eyebrow">Clinical Considerations</div>
+                <h2 class="sec-title">Risks &amp; Benefits</h2>
+                <div class="rb-label ben">Benefits</div>
+                <div class="rb-list">
+                    <div class="rb-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Non-ionizing Radiation</strong><p>Safe and does not use radiation, unlike X-rays or CT scans—ideal for vulnerable populations like pregnant women and children.</p></div>
+                    </div>
+                    <div class="rb-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Real-time Imaging</strong><p>Allows immediate viewing of movement (e.g., heart beating, fetus moving), enabling clinicians to observe physiological processes as they occur.</p></div>
+                    </div>
+                    <div class="rb-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Portable &amp; Accessible</strong><p>Easily transported to bedside and more affordable than other advanced imaging modalities—invaluable in emergency and resource-limited settings.</p></div>
+                    </div>
+                    <div class="rb-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Painless &amp; Non-invasive</strong><p>Rarely causes discomfort, allowing repeated examinations without concern for cumulative harm.</p></div>
+                    </div>
+                </div>
+                <div class="rb-label risk">Risks</div>
+                <div class="rb-list">
+                    <div class="rb-row risk-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Low Risk Profile</strong><p>Standard diagnostic ultrasound has no known harmful effects when used properly—an excellent safety record across millions of procedures worldwide.</p></div>
+                    </div>
+                    <div class="rb-row risk-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Thermal &amp; Mechanical Effects</strong><p>Ultrasound energy can slightly increase tissue temperature or create microscopic bubbles (cavitation)—minimal at diagnostic frequencies when used appropriately.</p></div>
+                    </div>
+                    <div class="rb-row risk-row">
+                        <div class="rb-dot"></div>
+                        <div class="rb-text"><strong>Operator Dependency</strong><p>As an operator-dependent modality, poor technique can lead to incorrect diagnoses. Proper training and quality assurance are essential for reliable results.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMAGES -->
+            <div id="images" class="section">
+                <div class="sec-eyebrow">Visual Reference</div>
+                <h2 class="sec-title">Images</h2>
+                <p class="lead" style="margin-bottom:32px;">Diagnostic and clinical images related to ultrasonography.</p>
+                <div class="gallery-grid">
+
+                    <div class="gallery-item">
+                        <img src="ultrasound1.jpg" alt="Ultrasound Image 1">
+                        <div class="gallery-caption">First Trimester Ultrasound</div>
+                    </div>
+
+                    <div class="gallery-item">
+                        <img src="Ultrasound2.png" alt="Ultrasound Image 2">
+                        <div class="gallery-caption">Fetal Ultrasound</div>
+                    </div>
+
+                    <div class="gallery-item">
+                        <img src="ULTRASOUND3.jpg" alt="Ultrasound Image 3">
+                        <div class="gallery-caption">Ovary Sonogram</div>
+                    </div>
+
+                    <div class="gallery-item">
+                        <img src="ULTRASOUND4.jpg" alt="Ultrasound Image 4">
+                        <div class="gallery-caption">12th week of Pregnancy Ultrasound</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- INFOGRAPHICS -->
+            <div id="infographics" class="section">
+                <div class="sec-eyebrow">Visual Summary</div>
+                <h2 class="sec-title">Infographics</h2>
+                <p class="lead" style="margin-bottom:32px;">Educational infographics summarizing key concepts in ultrasonography.</p>
+
+                <div class="pdf-viewer-wrap">
+                    <div class="pdf-viewer-label">
+                        <span>📄</span>
+                        <span>PDF Infographic</span>
+                    </div>
+                    <iframe
+                        src="ultrasound-1.pdf"
+                        class="pdf-iframe"
+                        title="PDF Infographic">
+                        <p>Your browser does not support PDFs.
+                            <a href="ultrasound-1.pdf" style="color:var(--blue-pale);">Click here to download the PDF.</a>
+                        </p>
+                    </iframe>
+                    <div class="gallery-caption">
+                        PDF Infographic &nbsp;·&nbsp; <a href="ultrasound (1).pdf" class="pdf-dl-link" download>⬇ Download PDF</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- AUTHORS -->
+            <div id="authors" class="section">
+                <div class="sec-eyebrow">Team</div>
+                <h2 class="sec-title">Authors &amp; Contributors</h2>
+                <p class="author-intro">This learning module was developed collaboratively by students of <strong>BSRT 2A</strong> — <em>For school purposes only</em> · 2026 — as part of a medical imaging course requirement.</p>
+                <table class="author-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Credential</th>
+                            <th>Contribution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><div class="a-name-cell"><div class="a-avatar">👤</div><span class="a-name">Nikki A. Abayabay</span></div></td>
+                            <td><span class="a-badge">RRT</span></td>
+                            <td><span class="a-role">Personal webpage development</span></td>
+                        </tr>
+                        <tr>
+                            <td><div class="a-name-cell"><div class="a-avatar">👤</div><span class="a-name">Rodrigo Franco F. Abing</span></div></td>
+                            <td><span class="a-badge">RRT</span></td>
+                            <td><span class="a-role">Infographic design</span></td>
+                        </tr>
+                        <tr>
+                            <td><div class="a-name-cell"><div class="a-avatar">👤</div><span class="a-name">Heaven Florence M. Agustin</span></div></td>
+                            <td><span class="a-badge">RRT</span></td>
+                            <td><span class="a-role">Coding &amp; webpage development</span></td>
+                        </tr>
+                        <tr>
+                            <td><div class="a-name-cell"><div class="a-avatar">👤</div><span class="a-name">Cheska Hannah B. Alcosero</span></div></td>
+                            <td><span class="a-badge">RMT</span></td>
+                            <td><span class="a-role">Infographic design</span></td>
+                        </tr>
+                        <tr>
+                            <td><div class="a-name-cell"><div class="a-avatar">👤</div><span class="a-name">Clark A. Allanic</span></div></td>
+                            <td><span class="a-badge">RRT</span></td>
+                            <td><span class="a-role">Infographic content</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- REFERENCES -->
+            <div id="references" class="section">
+                <div class="sec-eyebrow">Sources</div>
+                <h2 class="sec-title">References</h2>
+                <p class="ref-intro">The following sources were consulted in the preparation of this learning module on ultrasonography.</p>
+                <ol class="ref-list">
+                    <li>
+                        <div class="ref-text">
+                            <strong>Kremkau, F. W.</strong> (2016). <em>Sonography: Principles and Instruments</em> (9th ed.). Elsevier Saunders.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>Novelline, R. A.</strong> (2004). <em>Squire's Fundamentals of Radiology</em> (6th ed.). Harvard University Press.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>American Institute of Ultrasound in Medicine (AIUM).</strong> (2020). <em>AIUM practice parameter for the performance of selected ultrasound-guided procedures.</em> Journal of Ultrasound in Medicine, 39(6), E1–E16. <a href="https://www.aium.org" target="_blank">www.aium.org</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>Donald, I., MacVicar, J., &amp; Brown, T. G.</strong> (1958). Investigation of abdominal masses by pulsed ultrasound. <em>The Lancet, 271</em>(7032), 1188–1195.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>Curie, J., &amp; Curie, P.</strong> (1880). Développement par compression de l'électricité polaire dans les cristaux hémièdres à faces inclinées. <em>Bulletin de la Société Minéralogique de France, 3</em>(4), 90–93.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>World Health Organization (WHO).</strong> (2011). <em>Diagnostic imaging: Ultrasound.</em> WHO Press. <a href="https://www.who.int" target="_blank">www.who.int</a>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>Hedrick, W. R., Hykes, D. L., &amp; Starchman, D. E.</strong> (2005). <em>Ultrasound Physics and Instrumentation</em> (4th ed.). Elsevier Mosby.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="ref-text">
+                            <strong>MedlinePlus.</strong> (2022). <em>Ultrasound.</em> U.S. National Library of Medicine. <a href="https://medlineplus.gov/ultrasound.html" target="_blank">medlineplus.gov/ultrasound.html</a>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ══════════════════ FOOTER ══════════════════ -->
+    <footer class="site-footer">
+        <span>© 2026 · BSRT 2A · For school purposes only</span>
+        <span>General Santos Doctors' Medical School Foundation, Inc.</span>
+        <span>Medical Sciences · Diagnostic Imaging</span>
+    </footer>
+
+    <script>
+        function show(id, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
